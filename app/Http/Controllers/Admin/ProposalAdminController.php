@@ -8,14 +8,29 @@ use App\Models\ProposalPenelitian;
 use App\Models\Dosen;
 use App\Models\ReviewerSK;
 use App\Models\ReviewerPenugasan;
+use App\Models\UnitKerja;
 use Illuminate\Support\Facades\Auth;
 
 class ProposalAdminController extends Controller
 {
     public function index(Request $request)
     {
-        $query = ProposalPenelitian::with(['ketua', 'skema', 'tahunAnggaran', 'reviewerPenugasan.formPenilaian'])
+        $query    = ProposalPenelitian::with(['ketua', 'skema', 'tahunAnggaran', 'reviewerPenugasan.formPenilaian'])
             ->where('status', '!=', 'DRAFT');
+        $fakultas = UnitKerja::where('jenis_unit', 'FAKULTAS')->orderBy('nama_unit')->get();
+        $prodi    = unitKerja::where('jenis_unit', 'PRODI')->orderBy('nama_unit')->get();
+
+        if ($request->id_fakultas) {
+            $query->whereHas('ketua.unitKerja', function($q) use ($request) {
+                $q->where('id_unit_induk', $request->id_fakultas);
+            });
+        }
+
+        if ($request->id_prodi) {
+            $query->whereHas('ketua.unitKerja', function($q) use ($request) {
+                $q->where('id_unit', $request->id_prodi);
+            });
+        }
 
         // Search Filter
         if ($request->search) {
@@ -57,7 +72,7 @@ class ProposalAdminController extends Controller
         $tahuns = \App\Models\TahunAnggaran::orderBy('tahun', 'desc')->get();
         $skemas = \App\Models\Skema::orderBy('nama_skema')->get();
 
-        return view('admin.penelitian.proposal.index', compact('proposals', 'dosens', 'tahuns', 'skemas'));
+        return view('admin.penelitian.proposal.index', compact('proposals', 'dosens', 'tahuns', 'skemas','fakultas','prodi'));
     }
 
     public function sla(Request $request)
@@ -180,7 +195,7 @@ class ProposalAdminController extends Controller
 
         if ($request->status_penetapan == 'DISETUJUI') {
             $request->validate(['file_sk_pengumuman' => 'required|file|mimes:pdf|max:5120']);
-            
+
             if ($request->hasFile('file_sk_pengumuman')) {
                 $file = $request->file('file_sk_pengumuman');
                 $filename = 'SK_PENGUMUMAN_' . $id_proposal . '_' . time() . '.' . $file->getClientOriginalExtension();
@@ -202,8 +217,8 @@ class ProposalAdminController extends Controller
     public function editReview($id_penugasan)
     {
         $penugasan = ReviewerPenugasan::with([
-            'proposal.ketua', 
-            'proposal.skema', 
+            'proposal.ketua',
+            'proposal.skema',
             'proposal.substansi',
             'proposal.rab',
             'proposal.luaran',

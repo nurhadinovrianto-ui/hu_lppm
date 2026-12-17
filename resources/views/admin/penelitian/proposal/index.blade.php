@@ -17,14 +17,14 @@
                     <input type="text" name="search" class="form-control border-start-0" placeholder="Cari judul, kode, atau ketua..." value="{{ request('search') }}">
                 </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-3">
                 <select name="jenis" class="form-select form-select-sm">
                     <option value="">-- Semua Jenis --</option>
                     <option value="PENELITIAN" {{ request('jenis') == 'PENELITIAN' ? 'selected' : '' }}>Penelitian</option>
                     <option value="PENGABDIAN" {{ request('jenis') == 'PENGABDIAN' ? 'selected' : '' }}>Pengabdian (PkM)</option>
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-3">
                 <select name="status" class="form-select form-select-sm">
                     <option value="">-- Status --</option>
                     <option value="DIAJUKAN" {{ request('status') == 'DIAJUKAN' ? 'selected' : '' }}>DIAJUKAN</option>
@@ -33,7 +33,7 @@
                     <option value="DITOLAK" {{ request('status') == 'DITOLAK' ? 'selected' : '' }}>DITOLAK</option>
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-3">
                 <select name="id_tahun" class="form-select form-select-sm">
                     <option value="">-- Tahun --</option>
                     @foreach($tahuns as $th)
@@ -41,12 +41,36 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-3">
                 <select name="id_skema" class="form-select form-select-sm">
                     <option value="">-- Skema --</option>
                     @foreach($skemas as $sk)
                         <option value="{{ $sk->id_skema }}" {{ request('id_skema') == $sk->id_skema ? 'selected' : '' }}>{{ $sk->nama_skema }}</option>
                     @endforeach
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="id_fakultas"
+                        class="form-select form-select-sm"
+                        id="id_fakultas">
+
+                    <option value="">-- Fakultas --</option>
+
+                    @foreach($fakultas as $f)
+                        <option value="{{ $f->id_unit }}"
+                            {{ request('id_fakultas') == $f->id_unit ? 'selected' : '' }}>
+                            {{ $f->nama_unit }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="id_prodi"
+                        class="form-select form-select-sm"
+                        id="id_prodi">
+
+                    <option value="">-- Prodi --</option>
+
                 </select>
             </div>
             <div class="col-md-1">
@@ -255,7 +279,7 @@
                                                         @endif
 
                                                         <p class="text-muted" style="font-size:.9rem;">Tetapkan status akhir untuk proposal <strong>{{ Str::limit($prop->judul, 40) }}</strong> setelah proses review selesai.</p>
-                                                        
+
                                                         <div class="mb-3">
                                                             <label class="form-label fw-bold">Status Penetapan <span class="text-danger">*</span></label>
                                                             <select name="status_penetapan" class="form-select" id="selectStatus-{{ $prop->id_proposal }}" required onchange="toggleSkUpload({{ $prop->id_proposal }})">
@@ -334,7 +358,7 @@
                                                     @csrf
                                                     <div class="modal-body">
                                                         <p class="text-muted" style="font-size:.9rem;">Pilih dosen yang akan bertugas mereview proposal <strong>{{ Str::limit($prop->judul, 40) }}</strong>.</p>
-                                                        
+
                                                         <div class="mb-3">
                                                             <label class="form-label fw-bold">Pilih Reviewer <span class="text-danger">*</span></label>
                                                             <select name="id_reviewer" class="form-select" required>
@@ -478,7 +502,7 @@
                                                                 if ($diff->d > 0) $parts[] = $diff->d . ' hari';
                                                                 if ($diff->h > 0) $parts[] = $diff->h . ' jam';
                                                                 if ($diff->i > 0) $parts[] = $diff->i . ' mnt';
-                                                                
+
                                                                 $durationStr = empty($parts) ? 'Kurang dari 1 menit' : implode(', ', $parts);
                                                             }
                                                             $prevTime = $currentTime;
@@ -523,7 +547,7 @@
                                                         @endphp
 
                                                         <div class="position-relative mb-4">
-                                                            <div class="position-absolute d-flex align-items-center justify-content-center" 
+                                                            <div class="position-absolute d-flex align-items-center justify-content-center"
                                                                  style="left: -32px; top: 0; width: 24px; height: 24px; border-radius: 50%; background: white; border: 2px solid {{ $color }}; color: {{ $color }}; z-index: 1; font-size: 0.75rem;">
                                                                 <i class="bi {{ $icon }}"></i>
                                                             </div>
@@ -569,10 +593,10 @@
                                                                 if ($diffActive->d > 0) $partsActive[] = $diffActive->d . ' hari';
                                                                 if ($diffActive->h > 0) $partsActive[] = $diffActive->h . ' jam';
                                                                 if ($diffActive->i > 0) $partsActive[] = $diffActive->i . ' mnt';
-                                                                
+
                                                                 $activeDuration = empty($partsActive) ? 'Baru saja' : implode(', ', $partsActive);
                                                             @endphp
-                                                            <div class="alert alert-primary d-flex align-items-center gap-2 border-0 shadow-none mb-0" 
+                                                            <div class="alert alert-primary d-flex align-items-center gap-2 border-0 shadow-none mb-0"
                                                                  style="border-radius: 8px; margin-left: 0; background-color: #eff6ff; color: #1d4ed8; font-size: 0.85rem; font-weight: 500;">
                                                                 <i class="bi bi-info-circle-fill fs-5"></i>
                                                                 <div>
@@ -621,7 +645,7 @@
         const select = document.getElementById('selectStatus-' + idProposal);
         const skUpload = document.getElementById('skUpload-' + idProposal);
         const fileInput = skUpload.querySelector('input[type="file"]');
-        
+
         if (select.value === 'DISETUJUI') {
             skUpload.style.display = 'block';
             fileInput.setAttribute('required', 'required');
@@ -630,5 +654,50 @@
             fileInput.removeAttribute('required');
         }
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const fakultasSelect = document.getElementById('id_fakultas');
+        const prodiSelect = document.getElementById('id_prodi');
+        // Data Prodi dari Laravel
+        const prodiData = @json($prodi);
+        // Prodi sebelumnya (ketika halaman reload setelah filter)
+        const selectedProdi = @json(request('id_prodi'));
+        if (!fakultasSelect || !prodiSelect) {
+            console.error('Element fakultas atau prodi tidak ditemukan!');
+            return;
+        }
+        // Fungsi filter Prodi
+        function filterProdi(prodiTerpilih = '') {
+            const fakultasId = fakultasSelect.value;
+            // Reset dropdown
+            prodiSelect.innerHTML = '<option value="">-- Prodi --</option>';
+            if (!fakultasId) {
+                prodiSelect.disabled = true;
+                return;
+            }
+            // Filter berdasarkan id_unit_induk
+            const filteredProdi = prodiData.filter(item =>
+                String(item.id_unit_induk) === String(fakultasId)
+            );
+            // Tampilkan Prodi
+            filteredProdi.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.id_unit;
+                option.textContent = item.nama_unit;
+                if (String(item.id_unit) === String(prodiTerpilih)) {
+                    option.selected = true;
+                }
+                prodiSelect.appendChild(option);
+            });
+            prodiSelect.disabled = false;
+        }
+        // Event ketika Fakultas berubah
+        fakultasSelect.addEventListener('change', function () {
+            filterProdi('');
+        });
+        // Jalankan ketika halaman pertama kali dibuka
+        filterProdi(selectedProdi);
+
+    });
 </script>
 @endpush
