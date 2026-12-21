@@ -28,7 +28,32 @@
     <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255, 255, 255, 0.08); border-radius: 50%;"></div>
     <div style="position: absolute; bottom: -50px; right: 100px; width: 200px; height: 200px; background: rgba(255, 255, 255, 0.05); border-radius: 50%;"></div>
 </div>
-
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; overflow: hidden;">
+            <div class="card-body p-3">
+                <form action="{{ route('dashboard') }}" method="GET">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <select name="id_ta" class="form-select form-select-sm" id="id_tahun">
+                                <option value="">-- Tahun Anggaran --</option>
+                                @foreach($tahunAnggaran as $t)
+                                    <option value="{{ $t->id_tahun }}"
+                                        {{ request('id_ta') == $t->id_tahun ? 'selected' : '' }}>
+                                        {{ $t->tahun }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <button type="submit" class="btn btn-sm btn-primary w-100 fw-bold">Filter</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 {{-- Stats Cards (KPI) --}}
 <div class="row g-3 mb-4">
     {{-- Total Usulan --}}
@@ -117,7 +142,7 @@
             </div>
         </div>
     </div>
-    
+
     <!-- Pie Chart -->
     <div class="col-lg-4">
         <div class="card border-0 shadow-sm h-100" style="border-radius:12px;">
