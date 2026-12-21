@@ -41,7 +41,7 @@
 <div class="card border-0 shadow-sm mb-4" style="border-radius:12px;">
     <div class="card-body p-3">
         <form action="{{ route('keuangan.dashboard') }}" method="GET" class="row g-2">
-            <div class="col-md-5">
+            <div class="col-md-4">
                 <div class="input-group">
                     <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
                     <input type="text" name="search" class="form-control border-start-0" placeholder="Cari judul proposal atau ketua..." value="{{ request('search') }}">
@@ -54,10 +54,21 @@
                     <option value="PENGABDIAN" {{ request('jenis') == 'PENGABDIAN' ? 'selected' : '' }}>Pengabdian (PkM)</option>
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-3">
+                <select name="id_ta" class="form-select form-select-md" id="id_tahun">
+                    <option value="">-- Tahun Anggaran --</option>
+                    @foreach($tahunAnggaran as $t)
+                        <option value="{{ $t->id_tahun }}"
+                            {{ request('id_ta') == $t->id_tahun ? 'selected' : '' }}>
+                            {{ $t->tahun }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-1">
                 <button type="submit" class="btn btn-primary w-100 fw-bold">Filter</button>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-1">
                 <a href="{{ route('keuangan.dashboard') }}" class="btn btn-outline-secondary w-100">Reset</a>
             </div>
         </form>
@@ -76,8 +87,7 @@
                         <th class="ps-4">Proposal</th>
                         <th>Ketua & Unit</th>
                         <th>Total RAB</th>
-                        <th class="text-center">Termin I (70%)</th>
-                        <th class="text-center">Termin II (30%)</th>
+                        <th class="text-center">Pencairan Dana</th>
                         <th class="text-center pe-4">Aksi</th>
                     </tr>
                 </thead>
@@ -99,33 +109,15 @@
                         </td>
                         <td class="fw-bold text-primary" style="font-size:.85rem;">Rp {{ number_format($totalRab, 0, ',', '.') }}</td>
                         <td class="text-center">
-                            @if($termin1)
-                                <div class="badge bg-success mb-1">Rp {{ number_format($termin1->jumlah, 0, ',', '.') }}</div>
-                                <div style="font-size:.7rem;color:#64748b;">{{ \Carbon\Carbon::parse($termin1->tanggal)->format('d/m/Y') }}</div>
-                                @if($termin1->file_bukti)
-                                    <a href="{{ asset('storage/' . $termin1->file_bukti) }}" target="_blank" class="text-primary small d-block mt-1 text-decoration-none">
-                                        <i class="bi bi-file-earmark-check"></i> Bukti
-                                    </a>
-                                @endif
-                            @else
+                            @if($prop->pencairan->isEmpty())
                                 <span class="badge bg-secondary opacity-50">Belum Cair</span>
-                            @endif
-                        </td>
-                        <td class="text-center">
-                            @if($termin2)
-                                <div class="badge bg-success mb-1">Rp {{ number_format($termin2->jumlah, 0, ',', '.') }}</div>
-                                <div style="font-size:.7rem;color:#64748b;">{{ \Carbon\Carbon::parse($termin2->tanggal)->format('d/m/Y') }}</div>
-                                @if($termin2->file_bukti)
-                                    <a href="{{ asset('storage/' . $termin2->file_bukti) }}" target="_blank" class="text-primary small d-block mt-1 text-decoration-none">
-                                        <i class="bi bi-file-earmark-check"></i> Bukti
-                                    </a>
-                                @endif
                             @else
-                                <span class="badge bg-secondary opacity-50">Belum Cair</span>
+                            <div class="badge bg-success mb-1">Rp {{ number_format($prop->pencairan->sum('jumlah') ?? 0, 0, ',', '.') }}</div>
+                            <div style="font-size:.7rem;color:#64748b;">{{ \Carbon\Carbon::parse($termin1->tanggal)->format('d/m/Y') }}</div>
                             @endif
                         </td>
                         <td class="text-center pe-4">
-                            @if(!$termin1 || !$termin2)
+                            @if(!$termin1)
                             <button class="btn btn-sm btn-primary px-3 shadow-sm" style="border-radius:8px;" data-bs-toggle="modal" data-bs-target="#modalCairkan{{ $prop->id_proposal }}">
                                 <i class="bi bi-cash-coin me-1"></i> Cairkan
                             </button>
@@ -147,8 +139,8 @@
                                                         <label class="form-label fw-bold small">Pilih Termin Pencairan <span class="text-danger">*</span></label>
                                                         <select name="termin" class="form-select" required onchange="updateSuggestedAmount(this, {{ $totalRab }}, {{ $prop->id_proposal }})">
                                                             <option value="">-- Pilih Termin --</option>
-                                                            @if(!$termin1)<option value="1">Termin I (70%)</option>@endif
-                                                            @if($termin1 && !$termin2)<option value="2">Termin II (30%)</option>@endif
+                                                            @if(!$termin1)<option value="1">Termin I (100%)</option>@endif
+                                                            {{-- @if($termin1 && !$termin2)<option value="2">Termin II (30%)</option>@endif --}}
                                                         </select>
                                                     </div>
                                                     <div class="col-md-12">
@@ -204,9 +196,9 @@
     function updateSuggestedAmount(select, totalRab, id) {
         const input = document.getElementById('jumlah_' + id);
         if (select.value == '1') {
-            input.value = Math.round(totalRab * 0.7);
+            input.value = Math.round(totalRab * 1);
         } else if (select.value == '2') {
-            input.value = Math.round(totalRab * 0.3);
+            input.value = Math.round(totalRab * 0);
         } else {
             input.value = '';
         }

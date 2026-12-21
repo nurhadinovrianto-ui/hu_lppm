@@ -94,7 +94,6 @@
                         <th class="ps-4">Tanggal</th>
                         <th>Proposal / Judul</th>
                         <th>Ketua & Unit</th>
-                        <th class="text-center">Termin</th>
                         <th class="text-end">Jumlah (Rp)</th>
                         <th class="pe-4 text-center">Bukti</th>
                     </tr>
@@ -113,9 +112,6 @@
                         <td style="font-size:.85rem;">
                             <div class="fw-bold">{{ $row->proposal->ketua->nama_lengkap ?? '-' }}</div>
                             <div class="text-muted small">{{ $row->proposal->ketua->unitKerja->nama_unit ?? '-' }}</div>
-                        </td>
-                        <td class="text-center">
-                            <span class="badge {{ $row->termin == 1 ? 'bg-info' : 'bg-primary' }}">Termin {{ $row->termin }}</span>
                         </td>
                         <td class="text-end fw-bold text-dark pe-3">
                             Rp {{ number_format($row->jumlah, 0, ',', '.') }}

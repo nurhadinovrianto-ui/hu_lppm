@@ -11,11 +11,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\TahunAnggaran;
 
 class KeuanganController extends Controller
 {
     public function index(Request $request)
     {
+        $tahunAnggaran = TahunAnggaran::all();
+        $tahunFilter = $request->input('id_ta') ? $request->input('id_ta')
+            : ($tahunAnggaran->first() ? $tahunAnggaran->first()->id_ta : null);
+
         $query = ProposalPenelitian::with(['skema', 'ketua', 'tahunAnggaran', 'rab', 'pencairan'])
             ->where(function($q) {
                 $q->where('status', 'DISETUJUI')
@@ -37,6 +42,10 @@ class KeuanganController extends Controller
             });
         }
 
+        if($tahunFilter) {
+            $query->where('id_tahun', $tahunFilter);
+        }
+
         $proposals = $query->orderBy('tanggal_didanai', 'desc')->paginate(15);
 
         // Stats
@@ -48,7 +57,7 @@ class KeuanganController extends Controller
         ];
         $stats['sisa'] = $stats['total_hibah'] - $stats['total_cair'];
 
-        return view('keuangan.dashboard', compact('proposals', 'stats'));
+        return view('keuangan.dashboard', compact('proposals', 'stats','tahunAnggaran'));
     }
 
     public function cairkanTermin(Request $request, $id_proposal)
@@ -108,7 +117,7 @@ class KeuanganController extends Controller
         if ($request->start_date && $request->end_date) {
             $query->whereBetween('tanggal', [$request->start_date, $request->end_date]);
         }
-        
+
         if ($request->id_unit) {
             $query->whereHas('proposal.ketua', function($q) use ($request) {
                 $q->where('id_unit', $request->id_unit);
@@ -152,7 +161,7 @@ class KeuanganController extends Controller
         }
 
         $data = $query->orderBy('tanggal', 'desc')->get();
-        
+
         return Excel::download(new FinancialReportExport($data), 'Laporan_Keuangan_LPPM_' . date('Ymd_His') . '.xlsx');
     }
 
@@ -176,10 +185,10 @@ class KeuanganController extends Controller
         }
 
         $pencairan = $query->orderBy('tanggal', 'desc')->get();
-        
+
         $pdf = Pdf::loadView('pdf.laporan_keuangan', compact('pencairan'))
                   ->setPaper('a4', 'landscape');
-                  
+
         return $pdf->download('Laporan_Keuangan_LPPM_' . date('Ymd_His') . '.pdf');
     }
 }
