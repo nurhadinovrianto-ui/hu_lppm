@@ -90,6 +90,10 @@ Route::middleware(['auth'])->group(function () {
 
             Route::resource('usulan',\App\Http\Controllers\Dosen\ProposalPenelitianController::class)->only(['index', 'show']);
         });
+
+        Route::prefix('pengabdian')->name('pengabdian.')->group(function () {
+            Route::resource('usulan', \App\Http\Controllers\Dosen\ProposalPengabdianController::class)->only(['index', 'show']);
+        });
     });
 
     // ── Dosen Routes (Khusus Dosen) ──────────────────────────────────────────

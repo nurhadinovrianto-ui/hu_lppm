@@ -235,6 +235,11 @@
                                             <i class="bi bi-eye me-1"></i> Detail Penelitian
                                          </a>
                                          @endif
+                                         @if($prop['skema']->jenis_skema== 'PENGABDIAN')
+                                         <a href="{{  route('admin.pengabdian.usulan.show', $prop->id_proposal) }}" class="btn btn-sm btn-outline-info w-100 mt-1" style="border-radius:6px; font-size:.75rem;">
+                                            <i class="bi bi-eye me-1"></i> Detail Pengabdian
+                                         </a>
+                                         @endif
                                      </div>
 
                                      <!-- Modal Lihat Catatan Reviewer -->
