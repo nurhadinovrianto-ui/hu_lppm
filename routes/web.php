@@ -31,15 +31,15 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['role:ADMIN,OPERATOR'])->prefix('master')->name('master.')->group(function () {
         // Unit Kerja
         Route::resource('unit-kerja', \App\Http\Controllers\UnitKerjaController::class)->except(['show']);
-        
+
         // Dosen
         Route::resource('dosen', \App\Http\Controllers\DosenController::class)->except(['show']);
         // Mahasiswa
         Route::resource('mahasiswa', \App\Http\Controllers\MahasiswaController::class)->except(['show']);
-        
+
         // Skema
         Route::resource('skema', \App\Http\Controllers\SkemaController::class)->except(['show']);
-        
+
         // Tahun Anggaran
         Route::resource('tahun-anggaran', \App\Http\Controllers\TahunAnggaranController::class)->except(['show']);
 
@@ -48,7 +48,7 @@ Route::middleware(['auth'])->group(function () {
 
         // Rumpun Ilmu
         Route::resource('rumpun-ilmu', \App\Http\Controllers\RumpunIlmuController::class)->except(['show']);
-        
+
         // Pengguna
         Route::post('pengguna/{pengguna}/reset-password', [\App\Http\Controllers\PenggunaController::class, 'resetPassword'])->name('pengguna.reset');
         Route::resource('pengguna', \App\Http\Controllers\PenggunaController::class)->except(['show']);
@@ -76,17 +76,19 @@ Route::middleware(['auth'])->group(function () {
             Route::post('proposal/{id_proposal}/assign-reviewer', [\App\Http\Controllers\Admin\ProposalAdminController::class, 'assignReviewer'])->name('proposal.assign_reviewer');
             Route::post('proposal/{id_proposal}/set-status', [\App\Http\Controllers\Admin\ProposalAdminController::class, 'setStatus'])->name('proposal.set_status');
             Route::post('proposal/{id_proposal}/reset-status', [\App\Http\Controllers\Admin\ProposalAdminController::class, 'resetStatus'])->name('proposal.reset_status');
-            
-            
+
+
             // Admin Edit Review
             Route::get('proposal/review/{id_penugasan}/edit', [\App\Http\Controllers\Admin\ProposalAdminController::class, 'editReview'])->name('proposal.review.edit');
             Route::post('proposal/review/{id_penugasan}/update', [\App\Http\Controllers\Admin\ProposalAdminController::class, 'updateReview'])->name('proposal.review.update');
-            
+
             // Admin Pelaksanaan (Read-Only via Dosen Controller)
             Route::get('proposal/{id_proposal}/logbook', [\App\Http\Controllers\Dosen\PelaksanaanController::class, 'logbook'])->name('proposal.logbook');
             Route::get('proposal/{id_proposal}/laporan-akhir', [\App\Http\Controllers\Dosen\PelaksanaanController::class, 'laporanAkhir'])->name('proposal.laporan-akhir');
             Route::get('proposal/{id_proposal}/logbook-pengabdian', [\App\Http\Controllers\Dosen\PelaksanaanController::class, 'logbookPengabdian'])->name('proposal.logbook_pengabdian');
             Route::get('proposal/{id_proposal}/laporan-akhir-pengabdian', [\App\Http\Controllers\Dosen\PelaksanaanController::class, 'laporanAkhirPengabdian'])->name('proposal.laporan_akhir_pengabdian');
+
+            Route::resource('usulan',\App\Http\Controllers\Dosen\ProposalPenelitianController::class)->only(['index', 'show']);
         });
     });
 
@@ -94,7 +96,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['role:DOSEN'])->prefix('dosen')->name('dosen.')->group(function () {
         Route::prefix('penelitian')->name('penelitian.')->group(function () {
             Route::resource('usulan', \App\Http\Controllers\Dosen\ProposalPenelitianController::class)->except([]);
-            
+
             // Sub-routes for Wizard Tabs
             Route::prefix('usulan/{id}')->name('usulan.')->group(function () {
                 // Anggota
@@ -102,23 +104,23 @@ Route::middleware(['auth'])->group(function () {
                 Route::delete('anggota/dosen/{id_anggota}', [\App\Http\Controllers\Dosen\ProposalTabController::class, 'destroyAnggotaDosen'])->name('anggota.dosen.destroy');
                 Route::post('anggota/mahasiswa', [\App\Http\Controllers\Dosen\ProposalTabController::class, 'storeAnggotaMahasiswa'])->name('anggota.mahasiswa.store');
                 Route::delete('anggota/mahasiswa/{id_anggota}', [\App\Http\Controllers\Dosen\ProposalTabController::class, 'destroyAnggotaMahasiswa'])->name('anggota.mahasiswa.destroy');
-                
+
                 // Substansi
                 Route::put('substansi', [\App\Http\Controllers\Dosen\ProposalTabController::class, 'updateSubstansi'])->name('substansi.update');
-                
+
                 // Luaran
                 Route::post('luaran', [\App\Http\Controllers\Dosen\ProposalTabController::class, 'storeLuaran'])->name('luaran.store');
                 Route::delete('luaran/{id_luaran}', [\App\Http\Controllers\Dosen\ProposalTabController::class, 'destroyLuaran'])->name('luaran.destroy');
-                
+
                 // RAB
                 Route::post('rab', [\App\Http\Controllers\Dosen\ProposalTabController::class, 'storeRab'])->name('rab.store');
                 Route::put('rab/{id_rab}', [\App\Http\Controllers\Dosen\ProposalTabController::class, 'updateRab'])->name('rab.update');
                 Route::delete('rab/{id_rab}', [\App\Http\Controllers\Dosen\ProposalTabController::class, 'destroyRab'])->name('rab.destroy');
-                
+
                 // Dana Usulan
                 Route::post('dana', [\App\Http\Controllers\Dosen\ProposalTabController::class, 'storeDana'])->name('dana.store');
                 Route::delete('dana/{id_dana}', [\App\Http\Controllers\Dosen\ProposalTabController::class, 'destroyDana'])->name('dana.destroy');
-                
+
                 // Berkas & Submit
                 Route::post('berkas', [\App\Http\Controllers\Dosen\ProposalTabController::class, 'storeBerkas'])->name('berkas.store');
                 Route::post('submit', [\App\Http\Controllers\Dosen\ProposalTabController::class, 'submitFinal'])->name('submit');
@@ -131,7 +133,7 @@ Route::middleware(['auth'])->group(function () {
 
         Route::prefix('pengabdian')->name('pengabdian.')->group(function () {
             Route::resource('usulan', \App\Http\Controllers\Dosen\ProposalPengabdianController::class)->except([]);
-            
+
             // Sub-routes for Wizard Tabs
             Route::prefix('usulan/{id}')->name('usulan.')->group(function () {
                 // Anggota
@@ -139,19 +141,19 @@ Route::middleware(['auth'])->group(function () {
                 Route::delete('anggota/dosen/{id_anggota}', [\App\Http\Controllers\Dosen\ProposalPengabdianTabController::class, 'destroyAnggotaDosen'])->name('anggota.dosen.destroy');
                 Route::post('anggota/mahasiswa', [\App\Http\Controllers\Dosen\ProposalPengabdianTabController::class, 'storeAnggotaMahasiswa'])->name('anggota.mahasiswa.store');
                 Route::delete('anggota/mahasiswa/{id_anggota}', [\App\Http\Controllers\Dosen\ProposalPengabdianTabController::class, 'destroyAnggotaMahasiswa'])->name('anggota.mahasiswa.destroy');
-                
+
                 // Substansi
                 Route::put('substansi', [\App\Http\Controllers\Dosen\ProposalPengabdianTabController::class, 'updateSubstansi'])->name('substansi.update');
-                
+
                 // Luaran
                 Route::post('luaran', [\App\Http\Controllers\Dosen\ProposalPengabdianTabController::class, 'storeLuaran'])->name('luaran.store');
                 Route::delete('luaran/{id_luaran}', [\App\Http\Controllers\Dosen\ProposalPengabdianTabController::class, 'destroyLuaran'])->name('luaran.destroy');
-                
+
                 // RAB
                 Route::post('rab', [\App\Http\Controllers\Dosen\ProposalPengabdianTabController::class, 'storeRab'])->name('rab.store');
                 Route::put('rab/{id_rab}', [\App\Http\Controllers\Dosen\ProposalPengabdianTabController::class, 'updateRab'])->name('rab.update');
                 Route::delete('rab/{id_rab}', [\App\Http\Controllers\Dosen\ProposalPengabdianTabController::class, 'destroyRab'])->name('rab.destroy');
-                
+
                 // Berkas & Submit
                 Route::post('berkas', [\App\Http\Controllers\Dosen\ProposalPengabdianTabController::class, 'storeBerkas'])->name('berkas.store');
                 Route::post('submit', [\App\Http\Controllers\Dosen\ProposalPengabdianTabController::class, 'submitFinal'])->name('submit');
@@ -217,7 +219,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['role:KEUANGAN,ADMIN'])->prefix('keuangan')->name('keuangan.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Keuangan\KeuanganController::class, 'index'])->name('dashboard');
         Route::post('{id_proposal}/cairkan', [\App\Http\Controllers\Keuangan\KeuanganController::class, 'cairkanTermin'])->name('cairkan');
-        
+
         // Laporan Keuangan
         Route::get('laporan', [\App\Http\Controllers\Keuangan\KeuanganController::class, 'laporan'])->name('laporan');
         Route::get('laporan/export-excel', [\App\Http\Controllers\Keuangan\KeuanganController::class, 'exportExcel'])->name('laporan.excel');

@@ -22,7 +22,7 @@ class ProposalPenelitianController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        
+
         if (!$user->id_dosen) {
             return redirect()->route('dashboard')->with('error', 'Akun Anda tidak terhubung dengan data Dosen. Silakan hubungi Administrator.');
         }
@@ -148,7 +148,7 @@ class ProposalPenelitianController extends Controller
         $tahuns = TahunAnggaran::where('is_aktif', true)->orderBy('tahun', 'desc')->get();
         $bidangFokus = BidangFokus::where('is_aktif', true)->orderBy('nama_bidang')->get();
         $rumpunIlmus = RumpunIlmu::whereNull('id_rumpun_induk')->with('subRumpun')->orderBy('nama_rumpun')->get();
-        
+
         $dosens = Dosen::where('is_aktif', true)->orderBy('nama_lengkap')->get();
         $mahasiswas = \App\Models\Mahasiswa::where('is_aktif', true)->orderBy('nama_lengkap')->get();
 
@@ -166,7 +166,7 @@ class ProposalPenelitianController extends Controller
         $proposal = ProposalPenelitian::whereHas('skema', function ($q) {
             $q->where('jenis_skema', 'PENELITIAN');
         })->findOrFail($id);
-        
+
         $isKetuaOrAnggota = $proposal->id_ketua == Auth::user()->id_dosen || $proposal->anggotaDosen()->where('id_dosen', Auth::user()->id_dosen)->exists();
         if (!$isKetuaOrAnggota) {
             abort(403, 'Unauthorized');
@@ -207,10 +207,12 @@ class ProposalPenelitianController extends Controller
             'substansi', 'luaran', 'rab', 'dokumen'
         ])->whereHas('skema', function ($q) {
             $q->where('jenis_skema', 'PENELITIAN');
-        })->findOrFail($id);
+        })->findorFail($id);
 
-        $isKetuaOrAnggota = $proposal->id_ketua == Auth::user()->id_dosen || $proposal->anggotaDosen()->where('id_dosen', Auth::user()->id_dosen)->exists();
-        if (!$isKetuaOrAnggota) {
+        $user = Auth::user();
+        $isKetuaOrAnggotaOrAdminOrOperator = in_array($user->role, ['ADMIN', 'OPERATOR']) ||($user->id_dosen && ($proposal->id_ketua == $user->id_dosen ||$proposal->anggotaDosen()->where('id_dosen', $user->id_dosen)->exists()));
+
+        if (!$isKetuaOrAnggotaOrAdminOrOperator) {
             abort(403, 'Akses ditolak.');
         }
 

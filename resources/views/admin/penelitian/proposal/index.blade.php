@@ -230,6 +230,11 @@
                                          <button class="btn btn-sm btn-outline-danger w-100 mt-1" style="border-radius:6px; font-size:.75rem;" data-bs-toggle="modal" data-bs-target="#resetStatusModal-{{ $prop->id_proposal }}">
                                              <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Status
                                          </button>
+                                         @if($prop['skema']->jenis_skema== 'PENELITIAN')
+                                         <a href="{{  route('admin.penelitian.usulan.show', $prop->id_proposal) }}" class="btn btn-sm btn-outline-info w-100 mt-1" style="border-radius:6px; font-size:.75rem;">
+                                            <i class="bi bi-eye me-1"></i> Detail Penelitian
+                                         </a>
+                                         @endif
                                      </div>
 
                                      <!-- Modal Lihat Catatan Reviewer -->
