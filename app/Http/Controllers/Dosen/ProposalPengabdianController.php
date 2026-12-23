@@ -11,6 +11,8 @@ use App\Models\RumpunIlmu;
 use App\Models\Dosen;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class ProposalPengabdianController extends Controller
 {
@@ -242,5 +244,104 @@ class ProposalPengabdianController extends Controller
 
         return redirect()->route('dosen.pengabdian.usulan.index')
             ->with('success', 'Proposal PkM berhasil dihapus.');
+    }
+
+    public function uploadDokumen(Request $request, $id)
+    {
+        $request->validate([
+            'jenis_dokumen' => 'required|string',
+            'file' => 'required|file|mimes:pdf|max:10240',
+        ], [
+            'jenis_dokumen.required' => 'Jenis dokumen wajib dipilih.',
+            'file.required' => 'File wajib diunggah.',
+            'file.mimes' => 'File harus berformat PDF.',
+            'file.max' => 'Ukuran file maksimal 10 MB.',
+        ]);
+
+        $proposal = ProposalPenelitian::findOrFail($id);
+
+        $jenisDokumen = [
+            'FORM_JUDUL_PKM',
+            'PROPOSAL_PKM',
+            'LAPORAN_AKHIR_PKM',
+            'BUKTI_PUBLIKASI',
+            'FORM_REVIEW',
+            'SURAT_KONTRAK',
+            'SURAT_TUGAS',
+            'FORM_MONEV',
+        ];
+
+        abort_unless(
+            in_array($request->jenis_dokumen, $jenisDokumen),
+            422,
+            'Jenis dokumen tidak valid.'
+        );
+
+        DB::beginTransaction();
+
+        try {
+            $dokumenLama = $proposal->dokumen()
+                ->where('jenis_dokumen', $request->jenis_dokumen)
+                ->first();
+
+            $path = $request->file('file')->store(
+                'dokumen-pengabdian/' . $proposal->id,
+                'public'
+            );
+
+            if ($dokumenLama) {
+                if ($dokumenLama->file_path) {
+                    Storage::disk('public')->delete($dokumenLama->file_path);
+                }
+
+                $dokumenLama->update([
+                    'file_path' => $path,
+                ]);
+            } else {
+                $proposal->dokumen()->create([
+                    'jenis_dokumen' => $request->jenis_dokumen,
+                    'file_path' => $path,
+                ]);
+            }
+
+            DB::commit();
+
+            return back()->with('success', 'Dokumen berhasil diunggah.');
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            if (isset($path)) {
+                Storage::disk('public')->delete($path);
+            }
+
+            return back()->with('error', 'Gagal mengunggah dokumen: ' . $e->getMessage());
+        }
+    }
+
+    public function hapusDokumen($id, $id_dokumen)
+    {
+        $proposal = ProposalPenelitian::findOrFail($id);
+        $dokumen = $proposal->dokumen()
+        ->where('id_dok_pendukung', $id_dokumen)
+        ->firstOrFail();
+        try {
+            DB::beginTransaction();
+
+            if ($dokumen->file_path) {
+                Storage::disk('public')->delete($dokumen->file_path);
+            }
+
+            $dokumen->delete();
+
+            DB::commit();
+
+            return back()->with('success', 'Dokumen berhasil dihapus.');
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return back()->with('error', 'Gagal menghapus dokumen: ' . $e->getMessage());
+        }
     }
 }

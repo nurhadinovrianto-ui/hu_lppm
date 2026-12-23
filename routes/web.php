@@ -93,6 +93,15 @@ Route::middleware(['auth'])->group(function () {
 
         Route::prefix('pengabdian')->name('pengabdian.')->group(function () {
             Route::resource('usulan', \App\Http\Controllers\Dosen\ProposalPengabdianController::class)->only(['index', 'show']);
+            Route::post(
+                'usulan/{id}/dokumen',
+                [\App\Http\Controllers\Dosen\ProposalPengabdianController::class, 'uploadDokumen']
+            )->name('usulan.dokumen.store');
+
+            Route::delete(
+                'usulan/{id}/dokumen/{id_dokumen}',
+                [\App\Http\Controllers\Dosen\ProposalPengabdianController::class, 'hapusDokumen']
+            )->name('usulan.dokumen.destroy');
         });
     });
 

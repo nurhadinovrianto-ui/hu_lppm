@@ -75,10 +75,10 @@
                     </li>
                 </ul>
             </div>
-            
+
             <div class="card-body p-4 bg-light" style="border-bottom-left-radius:12px;border-bottom-right-radius:12px;">
                 <div class="tab-content" id="proposalTabsContent">
-                    
+
                     <!-- TAB 1: IDENTITAS -->
                     <div class="tab-pane fade show active" id="identitas" role="tabpanel">
                         <div class="card border-0 shadow-sm">
@@ -202,7 +202,7 @@
                             </div>
                             <div class="card-body p-4">
                                 @if($proposal->substansi)
-                                
+
                                 @php
                                     if (!function_exists('formatDocxContent')) {
                                         function formatDocxContent($content) {
@@ -232,13 +232,13 @@
                                             <span>PROPOSAL PENGABDIAN BIMA - LPPM</span>
                                             <span>KODE: {{ $proposal->kode_proposal ?? '-' }}</span>
                                         </div>
-                                        
+
                                         <!-- Document Title -->
                                         <div class="text-center mb-5">
                                             <h5 class="fw-bold mb-1" style="font-family: Arial, sans-serif !important; font-size: 14pt !important; color: #000000 !important; text-transform: uppercase;">SUBSTANSI PROPOSAL PENGABDIAN</h5>
                                             <p class="text-muted small mb-0" style="font-family: Arial, sans-serif !important; font-size: 10pt !important;">Skema: {{ $proposal->skema->nama_skema ?? '-' }}</p>
                                         </div>
-                                        
+
                                         <div class="docx-content">
                                             <!-- Section A -->
                                             <div class="mb-4">
@@ -302,7 +302,7 @@
                                         <div class="p-3 bg-white border rounded shadow-sm" style="white-space: pre-wrap;">{{ $proposal->substansi->uraian_kegiatan }}</div>
                                     </div>
                                 </div>
-                                
+
                                 @else
                                 <div class="alert alert-warning mb-0">Substansi belum diisi.</div>
                                 @endif
@@ -405,23 +405,37 @@
                             </div>
                             <div class="card-body p-0">
                                 <div class="table-responsive">
+                                    @php
+                                        $jenisDokumen = [
+                                            'PROPOSAL_LENGKAP' => 'Proposal Lengkap',
+                                            'FORM_JUDUL_PKM' => 'Form Pengajuan Judul PKM',
+                                            'PROPOSAL_PKM' => 'Proposal Pengabdian Kepada Masyarakat (PKM)',
+                                            'LAPORAN_AKHIR_PKM' => 'Laporan Akhir Pengabdian Kepada Masyarakat',
+                                            'BUKTI_PUBLIKASI' => 'Bukti Publikasi Journal',
+                                            'FORM_REVIEW' => 'Form Review Proposal',
+                                            'SURAT_KONTRAK' => 'Surat Kontrak Penelitian dan/atau PKM',
+                                            'SURAT_TUGAS' => 'Surat Tugas Penelitian dan/atau PKM',
+                                            'FORM_MONEV' => 'Form Monitoring dan Evaluasi (Monev)',
+                                        ];
+                                    @endphp
                                     <table class="table table-hover mb-0" style="font-size:.9rem;">
                                         <thead class="table-light">
                                             <tr>
                                                 <th class="ps-4">Jenis Dokumen</th>
                                                 <th>Nama File</th>
                                                 <th class="text-center" width="100">Status</th>
+                                                <th class="text-center" width="">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             @php
-                                                $doc = $proposal->dokumen->where('jenis_dokumen', 'PROPOSAL_LENGKAP')->first();
+                                                $doc = $proposal->dokumen->keyBy('jenis_dokumen');
                                             @endphp
                                             <tr>
                                                 <td class="ps-4 fw-bold">Proposal Lengkap</td>
                                                 <td>
-                                                    @if($doc)
-                                                        <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank" class="text-decoration-none fw-bold text-primary">
+                                                    @if($doc->has('PROPOSAL_LENGKAP'))
+                                                        <a href="{{ asset('storage/' . $doc['PROPOSAL_LENGKAP']->file_path) }}" target="_blank" class="text-decoration-none fw-bold text-primary">
                                                             <i class="bi bi-file-earmark-pdf text-danger me-1"></i> Buka Dokumen Proposal
                                                         </a>
                                                     @else
@@ -429,10 +443,386 @@
                                                     @endif
                                                 </td>
                                                 <td class="text-center">
-                                                    @if($doc)
+                                                    @if($doc->has('PROPOSAL_LENGKAP'))
                                                         <span class="badge bg-success"><i class="bi bi-check-circle"></i> ADA</span>
                                                     @else
                                                         <span class="badge bg-danger"><i class="bi bi-x-circle"></i> KOSONG</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Form Pengajuan Judul PKM</td>
+                                                <td>
+                                                    <form action="{{ route('admin.pengabdian.usulan.dokumen.store', $proposal->id_proposal) }}" method="POST" enctype="multipart/form-data">
+                                                        @csrf
+                                                        <input type="hidden" name="jenis_dokumen" value="FORM_JUDUL_PKM">
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="file" name="file" class="form-control" accept=".pdf,application/pdf"
+                                                                required>
+                                                            <button type="submit" class="btn btn-primary">
+                                                                <i class="bi bi-upload"></i>
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </td>
+                                                <td>
+                                                    @if($doc->has('FORM_JUDUL_PKM'))
+                                                         <a href="{{ Storage::disk('public')->url($doc['FORM_JUDUL_PKM']->file_path) }}"
+                                                        target="_blank"
+                                                        class="btn btn-sm btn-outline-success">
+                                                            <i class="bi bi-file-earmark-pdf"></i> Lihat
+                                                        </a>
+                                                    @else
+                                                        <span class="text-muted">Belum diunggah</span>
+                                                    @endif
+                                                </td>
+                                                <td class="text-center">
+                                                    @if($doc->has('FORM_JUDUL_PKM'))
+                                                        <form action="{{ route('admin.pengabdian.usulan.dokumen.destroy', [
+                                                                'id' => $proposal->id_proposal,
+                                                                'id_dokumen' => $doc->get('FORM_JUDUL_PKM')->id_dok_pendukung
+                                                            ]) }}"
+                                                            method="POST"
+                                                            onsubmit="return confirm('Yakin ingin menghapus dokumen ini?')">
+
+                                                            @csrf
+                                                            @method('DELETE')
+
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    @else
+                                                        <span class="text-muted">-</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Proposal Pengabdian Kepada Masyarakat (PKM)</td>
+                                                <td>
+                                                    <form action="{{ route('admin.pengabdian.usulan.dokumen.store', $proposal->id_proposal) }}" method="POST" enctype="multipart/form-data">
+                                                        @csrf
+                                                        <input type="hidden" name="jenis_dokumen" value="PROPOSAL_PKM">
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="file" name="file" class="form-control" accept=".pdf,application/pdf"
+                                                                required>
+                                                            <button type="submit" class="btn btn-primary">
+                                                                <i class="bi bi-upload"></i>
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </td>
+                                                <td>
+                                                    @if($doc->has('PROPOSAL_PKM'))
+                                                         <a href="{{ Storage::disk('public')->url($doc['PROPOSAL_PKM']->file_path) }}"
+                                                        target="_blank"
+                                                        class="btn btn-sm btn-outline-success">
+                                                            <i class="bi bi-file-earmark-pdf"></i> Lihat
+                                                        </a>
+                                                    @else
+                                                        <span class="text-muted">Belum diunggah</span>
+                                                    @endif
+                                                </td>
+                                                <td class="text-center">
+                                                    @if($doc->has('PROPOSAL_PKM'))
+                                                        <form action="{{ route('admin.pengabdian.usulan.dokumen.destroy', [
+                                                                'id' => $proposal->id_proposal,
+                                                                'id_dokumen' => $doc->get('PROPOSAL_PKM')->id_dok_pendukung
+                                                            ]) }}"
+                                                            method="POST"
+                                                            onsubmit="return confirm('Yakin ingin menghapus dokumen ini?')">
+
+                                                            @csrf
+                                                            @method('DELETE')
+
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    @else
+                                                        <span class="text-muted">-</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Laporan Akhir Pengabdian Kepada Masyarakat</td>
+                                                <td>
+                                                    <form action="{{ route('admin.pengabdian.usulan.dokumen.store', $proposal->id_proposal) }}" method="POST" enctype="multipart/form-data">
+                                                        @csrf
+                                                        <input type="hidden" name="jenis_dokumen" value="LAPORAN_AKHIR_PKM">
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="file" name="file" class="form-control" accept=".pdf,application/pdf"
+                                                                required>
+                                                            <button type="submit" class="btn btn-primary">
+                                                                <i class="bi bi-upload"></i>
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </td>
+                                                <td>
+                                                    @if($doc->has('LAPORAN_AKHIR_PKM'))
+                                                         <a href="{{ Storage::disk('public')->url($doc['LAPORAN_AKHIR_PKM']->file_path) }}"
+                                                        target="_blank"
+                                                        class="btn btn-sm btn-outline-success">
+                                                            <i class="bi bi-file-earmark-pdf"></i> Lihat
+                                                        </a>
+                                                    @else
+                                                        <span class="text-muted">Belum diunggah</span>
+                                                    @endif
+                                                </td>
+                                                <td class="text-center">
+                                                    @if($doc->has('LAPORAN_AKHIR_PKM'))
+                                                        <form action="{{ route('admin.pengabdian.usulan.dokumen.destroy', [
+                                                                'id' => $proposal->id_proposal,
+                                                                'id_dokumen' => $doc->get('LAPORAN_AKHIR_PKM')->id_dok_pendukung
+                                                            ]) }}"
+                                                            method="POST"
+                                                            onsubmit="return confirm('Yakin ingin menghapus dokumen ini?')">
+
+                                                            @csrf
+                                                            @method('DELETE')
+
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    @else
+                                                        <span class="text-muted">-</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Bukti Publikasi Journal</td>
+                                                <td>
+                                                    <form action="{{ route('admin.pengabdian.usulan.dokumen.store', $proposal->id_proposal) }}" method="POST" enctype="multipart/form-data">
+                                                        @csrf
+                                                        <input type="hidden" name="jenis_dokumen" value="BUKTI_PUBLIKASI">
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="file" name="file" class="form-control" accept=".pdf,application/pdf"
+                                                                required>
+                                                            <button type="submit" class="btn btn-primary">
+                                                                <i class="bi bi-upload"></i>
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </td>
+                                                <td>
+                                                    @if($doc->has('BUKTI_PUBLIKASI'))
+                                                         <a href="{{ Storage::disk('public')->url($doc['BUKTI_PUBLIKASI']->file_path) }}"
+                                                        target="_blank"
+                                                        class="btn btn-sm btn-outline-success">
+                                                            <i class="bi bi-file-earmark-pdf"></i> Lihat
+                                                        </a>
+                                                    @else
+                                                        <span class="text-muted">Belum diunggah</span>
+                                                    @endif
+                                                </td>
+                                                <td class="text-center">
+                                                    @if($doc->has('BUKTI_PUBLIKASI'))
+                                                        <form action="{{ route('admin.pengabdian.usulan.dokumen.destroy', [
+                                                                'id' => $proposal->id_proposal,
+                                                                'id_dokumen' => $doc->get('BUKTI_PUBLIKASI')->id_dok_pendukung
+                                                            ]) }}"
+                                                            method="POST"
+                                                            onsubmit="return confirm('Yakin ingin menghapus dokumen ini?')">
+
+                                                            @csrf
+                                                            @method('DELETE')
+
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    @else
+                                                        <span class="text-muted">-</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Form Review Proposal</td>
+                                                <td>
+                                                    <form action="{{ route('admin.pengabdian.usulan.dokumen.store', $proposal->id_proposal) }}" method="POST" enctype="multipart/form-data">
+                                                        @csrf
+                                                        <input type="hidden" name="jenis_dokumen" value="FORM_REVIEW">
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="file" name="file" class="form-control" accept=".pdf,application/pdf"
+                                                                required>
+                                                            <button type="submit" class="btn btn-primary">
+                                                                <i class="bi bi-upload"></i>
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </td>
+                                                <td>
+                                                    @if($doc->has('FORM_REVIEW'))
+                                                         <a href="{{ Storage::disk('public')->url($doc['FORM_REVIEW']->file_path) }}"
+                                                        target="_blank"
+                                                        class="btn btn-sm btn-outline-success">
+                                                            <i class="bi bi-file-earmark-pdf"></i> Lihat
+                                                        </a>
+                                                    @else
+                                                        <span class="text-muted">Belum diunggah</span>
+                                                    @endif
+                                                </td>
+                                                <td class="text-center">
+                                                    @if($doc->has('FORM_REVIEW'))
+                                                        <form action="{{ route('admin.pengabdian.usulan.dokumen.destroy', [
+                                                                'id' => $proposal->id_proposal,
+                                                                'id_dokumen' => $doc->get('FORM_REVIEW')->id_dok_pendukung
+                                                            ]) }}"
+                                                            method="POST"
+                                                            onsubmit="return confirm('Yakin ingin menghapus dokumen ini?')">
+
+                                                            @csrf
+                                                            @method('DELETE')
+
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    @else
+                                                        <span class="text-muted">-</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Surat Kontrak Penelitian dan/atau PKM</td>
+                                                <td>
+                                                    <form action="{{ route('admin.pengabdian.usulan.dokumen.store', $proposal->id_proposal) }}" method="POST" enctype="multipart/form-data">
+                                                        @csrf
+                                                        <input type="hidden" name="jenis_dokumen" value="SURAT_KONTRAK">
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="file" name="file" class="form-control" accept=".pdf,application/pdf"
+                                                                required>
+                                                            <button type="submit" class="btn btn-primary">
+                                                                <i class="bi bi-upload"></i>
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </td>
+                                                <td>
+                                                    @if($doc->has('SURAT_KONTRAK'))
+                                                         <a href="{{ Storage::disk('public')->url($doc['SURAT_KONTRAK']->file_path) }}"
+                                                        target="_blank"
+                                                        class="btn btn-sm btn-outline-success">
+                                                            <i class="bi bi-file-earmark-pdf"></i> Lihat
+                                                        </a>
+                                                    @else
+                                                        <span class="text-muted">Belum diunggah</span>
+                                                    @endif
+                                                </td>
+                                                <td class="text-center">
+                                                    @if($doc->has('SURAT_KONTRAK'))
+                                                        <form action="{{ route('admin.pengabdian.usulan.dokumen.destroy', [
+                                                                'id' => $proposal->id_proposal,
+                                                                'id_dokumen' => $doc->get('SURAT_KONTRAK')->id_dok_pendukung
+                                                            ]) }}"
+                                                            method="POST"
+                                                            onsubmit="return confirm('Yakin ingin menghapus dokumen ini?')">
+
+                                                            @csrf
+                                                            @method('DELETE')
+
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    @else
+                                                        <span class="text-muted">-</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Surat Tugas penelitian dan/atau PKM</td>
+                                                <td>
+                                                    <form action="{{ route('admin.pengabdian.usulan.dokumen.store', $proposal->id_proposal) }}" method="POST" enctype="multipart/form-data">
+                                                        @csrf
+                                                        <input type="hidden" name="jenis_dokumen" value="SURAT_TUGAS">
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="file" name="file" class="form-control" accept=".pdf,application/pdf"
+                                                                required>
+                                                            <button type="submit" class="btn btn-primary">
+                                                                <i class="bi bi-upload"></i>
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </td>
+                                                <td>
+                                                    @if($doc->has('SURAT_TUGAS'))
+                                                         <a href="{{ Storage::disk('public')->url($doc['SURAT_TUGAS']->file_path) }}"
+                                                        target="_blank"
+                                                        class="btn btn-sm btn-outline-success">
+                                                            <i class="bi bi-file-earmark-pdf"></i> Lihat
+                                                        </a>
+                                                    @else
+                                                        <span class="text-muted">Belum diunggah</span>
+                                                    @endif
+                                                </td>
+                                                <td class="text-center">
+                                                    @if($doc->has('SURAT_TUGAS'))
+                                                        <form action="{{ route('admin.pengabdian.usulan.dokumen.destroy', [
+                                                                'id' => $proposal->id_proposal,
+                                                                'id_dokumen' => $doc->get('SURAT_TUGAS')->id_dok_pendukung
+                                                            ]) }}"
+                                                            method="POST"
+                                                            onsubmit="return confirm('Yakin ingin menghapus dokumen ini?')">
+
+                                                            @csrf
+                                                            @method('DELETE')
+
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    @else
+                                                        <span class="text-muted">-</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>Form Monitoring dan Evaluasi(Monev)</td>
+                                                <td>
+                                                    <form action="{{ route('admin.pengabdian.usulan.dokumen.store', $proposal->id_proposal) }}" method="POST" enctype="multipart/form-data">
+                                                        @csrf
+                                                        <input type="hidden" name="jenis_dokumen" value="FORM_MONEV">
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="file" name="file" class="form-control" accept=".pdf,application/pdf"
+                                                                required>
+                                                            <button type="submit" class="btn btn-primary">
+                                                                <i class="bi bi-upload"></i>
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </td>
+                                                <td>
+                                                    @if($doc->has('FORM_MONEV'))
+                                                         <a href="{{ Storage::disk('public')->url($doc['FORM_MONEV']->file_path) }}"
+                                                        target="_blank"
+                                                        class="btn btn-sm btn-outline-success">
+                                                            <i class="bi bi-file-earmark-pdf"></i> Lihat
+                                                        </a>
+                                                    @else
+                                                        <span class="text-muted">Belum diunggah</span>
+                                                    @endif
+                                                </td>
+                                                <td class="text-center">
+                                                    @if($doc->has('FORM_MONEV'))
+                                                        <form action="{{ route('admin.pengabdian.usulan.dokumen.destroy', [
+                                                                'id' => $proposal->id_proposal,
+                                                                'id_dokumen' => $doc->get('FORM_MONEV')->id_dok_pendukung
+                                                            ]) }}"
+                                                            method="POST"
+                                                            onsubmit="return confirm('Yakin ingin menghapus dokumen ini?')">
+
+                                                            @csrf
+                                                            @method('DELETE')
+
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    @else
+                                                        <span class="text-muted">-</span>
                                                     @endif
                                                 </td>
                                             </tr>
@@ -539,7 +929,7 @@
                                                 if ($diff->d > 0) $parts[] = $diff->d . ' hari';
                                                 if ($diff->h > 0) $parts[] = $diff->h . ' jam';
                                                 if ($diff->i > 0) $parts[] = $diff->i . ' mnt';
-                                                
+
                                                 $durationStr = empty($parts) ? 'Kurang dari 1 menit' : implode(', ', $parts);
                                             }
                                             $prevTime = $currentTime;
@@ -584,7 +974,7 @@
                                         @endphp
 
                                         <div class="position-relative mb-4">
-                                            <div class="position-absolute d-flex align-items-center justify-content-center" 
+                                            <div class="position-absolute d-flex align-items-center justify-content-center"
                                                  style="left: -32px; top: 0; width: 24px; height: 24px; border-radius: 50%; background: white; border: 2px solid {{ $color }}; color: {{ $color }}; z-index: 1; font-size: 0.75rem;">
                                                 <i class="bi {{ $icon }}"></i>
                                             </div>
@@ -635,10 +1025,10 @@
                                                 if ($diffActive->d > 0) $partsActive[] = $diffActive->d . ' hari';
                                                 if ($diffActive->h > 0) $partsActive[] = $diffActive->h . ' jam';
                                                 if ($diffActive->i > 0) $partsActive[] = $diffActive->i . ' mnt';
-                                                
+
                                                 $activeDuration = empty($partsActive) ? 'Baru saja' : implode(', ', $partsActive);
                                             @endphp
-                                            <div class="alert alert-primary d-flex align-items-center gap-2 border-0 shadow-none mb-0" 
+                                            <div class="alert alert-primary d-flex align-items-center gap-2 border-0 shadow-none mb-0"
                                                  style="border-radius: 8px; margin-left: 0; background-color: #eff6ff; color: #1d4ed8; font-size: 0.85rem; font-weight: 500;">
                                                 <i class="bi bi-info-circle-fill fs-5"></i>
                                                 <div>
@@ -666,9 +1056,9 @@
         const defaultView = document.getElementById('default-substansi-view');
         const btnDocx = document.getElementById('btn-view-docx');
         const btnDefault = document.getElementById('btn-view-default');
-        
+
         if (!docxView || !defaultView) return;
-        
+
         if (mode === 'docx') {
             docxView.style.setProperty('display', 'flex', 'important');
             defaultView.style.display = 'none';
